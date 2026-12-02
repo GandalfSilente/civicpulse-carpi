@@ -477,14 +477,14 @@ def report_create():
     else:
         # Immagine illustrativa coerente con la categoria scelta
         cat_default_img = {
-            "strade_viabilita": "/static/uploads/demo_buca_dief.jpg",
+            "strade_viabilita": "/static/uploads/demo_buca_peruzzi.jpg",
             "illuminazione_energia": "/static/uploads/demo_lampione_parco.jpg",
             "idrico_allagamenti": "/static/uploads/demo_allagamento_stazione.jpg",
             "ambiente_verde": "/static/uploads/demo_ramo_giardini.jpg",
-            "rifiuti_decoro": "/static/uploads/demo_rifiuti_vignolese.jpg",
+            "rifiuti_decoro": "/static/uploads/demo_rifiuti_remesina.jpg",
             "sicurezza_arredo": "/static/uploads/demo_arredo_piazza.jpg",
         }
-        image_url = cat_default_img.get(form_data["category"], "/static/uploads/demo_buca_dief.svg")
+        image_url = cat_default_img.get(form_data["category"], "/static/uploads/demo_buca_peruzzi.svg")
 
     current_user = get_current_user()
     author_id = current_user["id"] if current_user else 3  # Default: Cittadino Demo
@@ -863,7 +863,7 @@ def api_create_report():
     current_user = get_current_user()
     payload["author_id"] = payload.get("author_id") or (current_user["id"] if current_user else 3)
     if not payload.get("image_url"):
-        payload["image_url"] = "/static/uploads/demo_buca_dief.svg"
+        payload["image_url"] = "/static/uploads/demo_buca_peruzzi.svg"
 
     created = db.create_report(payload, get_db_path())
     broadcast_realtime_event(
