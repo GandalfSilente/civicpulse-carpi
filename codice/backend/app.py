@@ -668,9 +668,17 @@ def report_delete(report_id: int):
 @app.route("/dashboard")
 def dashboard():
     """
-    VISTA 4: Dashboard Analitica & Real-Time Operations Center.
+    VISTA 4 (Solo Operatore/Admin): Dashboard Analitica & Real-Time Operations Center.
     Mostra KPI cittadini, grafici Chart.js, stato squadre comunali, log SSE in tempo reale ed export dati.
     """
+    user = get_current_user()
+    if not user:
+        flash("Devi effettuare l'accesso come Operatore o Amministratore per aprire la Control Room.", "warning")
+        return redirect(url_for("login"))
+    if user["role"] not in ("operator", "admin"):
+        flash("Area riservata esclusivamente a Operatori Tecnici e Amministratori.", "danger")
+        return redirect(url_for("index"))
+
     analytics = db.get_dashboard_analytics(get_db_path())
     weather = fetch_carpi_weather()
     recent_reports = db.query_reports(sort_by="urgency", db_path=get_db_path())[:6]

@@ -61,11 +61,13 @@
                                 <i class="bi bi-kanban me-1"></i> Live Board (React)
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
-                                <i class="bi bi-bar-chart-line me-1"></i> Control Room &amp; KPI
-                            </a>
-                        </li>
+                        {% if current_user and current_user.role in ('operator', 'admin') %}
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                                    <i class="bi bi-bar-chart-line me-1"></i> Control Room &amp; KPI
+                                </a>
+                            </li>
+                        {% endif %}
                         {% if current_user and current_user.role == 'admin' %}
                             <li class="nav-item">
                                 <a class="nav-link {% if request.endpoint == 'admin_teams' %}active{% endif %} fw-semibold" href="{{ url_for('admin_teams') }}">
@@ -82,12 +84,8 @@
                         {% endif %}
                     </ul>
 
-                    <!-- Indicatore Stato Connessione Real-Time SSE + Profilo Utente -->
+                    <!-- Profilo Utente -->
                     <div class="d-flex align-items-center gap-3">
-                        <div id="sse-status-pill" class="sse-pill" title="Connessione Real-Time Server-Sent Events (SSE)">
-                            <span class="sse-dot"></span>
-                            <span class="sse-text d-none d-xl-inline">Live SSE</span>
-                        </div>
 
                         {% if current_user %}
                             <div class="dropdown">

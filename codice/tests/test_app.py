@@ -38,17 +38,29 @@ def client():
 
 def test_frontend_views_load(client):
     """Verifica che tutte le 6 viste principali rispondano con HTTP 200 OK (con gestione RBAC)."""
-    # 1. Rotte pubbliche accessibili a tutti
-    for path in ["/", "/report/1", "/report/new", "/dashboard", "/kanban", "/login"]:
+    # 1. Rotte pubbliche accessibili a tutti (Kanban in sola lettura)
+    for path in ["/", "/report/1", "/report/new", "/kanban", "/login"]:
         res = client.get(path)
         assert res.status_code == 200, f"Fallito caricamento della route pubblica {path}"
+    assert b'data-can-manage="0"' in client.get("/kanban").data
 
-    # 2. Rotta di modifica: senza login redirige a /login (302)
+    # 2. Control Room (/dashboard) e modifica: bloccate da anonimo (302) e da cittadino (302)
+    assert client.get("/dashboard").status_code == 302
     res_unauth = client.get("/report/1/edit")
     assert res_unauth.status_code == 302
 
-    # 3. Rotta di modifica: dopo login risponde 200 OK
+    client.post("/login", data={"username": "cittadino", "password": "cittadino123"})
+    assert client.get("/dashboard").status_code == 302
+    assert b'data-can-manage="0"' in client.get("/kanban").data
+
+    # 3. Operatore e Admin: accedono a /dashboard (200) e hanno Kanban gestibile (data-can-manage="1")
+    client.post("/login", data={"username": "operatore", "password": "operatore123"})
+    assert client.get("/dashboard").status_code == 200
+    assert b'data-can-manage="1"' in client.get("/kanban").data
+
     client.post("/login", data={"username": "admin", "password": "admin123"})
+    assert client.get("/dashboard").status_code == 200
+    assert b'data-can-manage="1"' in client.get("/kanban").data
     res_auth = client.get("/report/1/edit")
     assert res_auth.status_code == 200
 

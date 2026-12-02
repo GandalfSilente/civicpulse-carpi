@@ -51,7 +51,7 @@
 {% block content %}
 <div class="container py-4">
     <!-- Mount Point dell'Applicazione React 19 -->
-    <div id="react-kanban-root">
+    <div id="react-kanban-root" data-can-manage="{{ '1' if current_user and current_user.role in ('operator', 'admin') else '0' }}">
         <div class="text-center py-5">
             <div class="spinner-border text-primary mb-3" role="status"></div>
             <p class="text-muted">Inizializzazione modulo Single Page Application (React 19) e sincronizzazione API REST...</p>
@@ -80,6 +80,7 @@ const PRIORITY_COLORS = {
 };
 
 function KanbanApp() {
+    const canManage = document.getElementById("react-kanban-root")?.dataset.canManage === "1";
     const [reports, setReports] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -173,7 +174,9 @@ function KanbanApp() {
                     </span>
                     <h1 className="h3 fw-bold mb-1">Live Triage &amp; Kanban Board Operativa</h1>
                     <p className="text-muted small mb-0">
-                        Interfaccia reattiva in <strong>React 19</strong> (<code>useState</code>, <code>useEffect</code>, <code>fetch()</code>): <strong>trascina con il mouse le schede tra le colonne (Drag &amp; Drop)</strong> oppure usa i selettori a tendina per cambiare lo stato dei cantieri all'istante senza ricaricare la pagina.
+                        {canManage
+                            ? "Trascina con il mouse le schede tra le colonne (Drag & Drop) oppure usa i selettori a tendina per cambiare lo stato dei cantieri all'istante senza ricaricare la pagina."
+                            : "Consulta in tempo reale lo stato di avanzamento delle segnalazioni e dei cantieri sul territorio."}
                     </p>
                 </div>
                 <div className="d-flex gap-2">
@@ -260,10 +263,10 @@ function KanbanApp() {
                         return (
                             <div className="col-md-6 col-xl-3" key={col.key}>
                                 <div
-                                    className={`kanban-column ${dragOverColumn === col.key ? 'drag-over' : ''}`}
-                                    onDragOver={e => { e.preventDefault(); setDragOverColumn(col.key); }}
-                                    onDragLeave={() => setDragOverColumn(null)}
-                                    onDrop={e => {
+                                    className={`kanban-column ${canManage && dragOverColumn === col.key ? 'drag-over' : ''}`}
+                                    onDragOver={canManage ? (e => { e.preventDefault(); setDragOverColumn(col.key); }) : undefined}
+                                    onDragLeave={canManage ? (() => setDragOverColumn(null)) : undefined}
+                                    onDrop={canManage ? (e => {
                                         e.preventDefault();
                                         setDragOverColumn(null);
                                         if (draggedReportId) {
@@ -272,7 +275,7 @@ function KanbanApp() {
                                                 handleStatusChange(draggedReportId, col.key, target.priority);
                                             }
                                         }
-                                    }}
+                                    }) : undefined}
                                 >
                                     <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                                         <h2 className="h6 fw-bold mb-0">
@@ -284,17 +287,18 @@ function KanbanApp() {
 
                                     {colReports.length === 0 ? (
                                         <div className="text-center text-muted small py-4 fst-italic">
-                                            Nessuna pratica in questa colonna (Trascina qui una scheda)
+                                            {canManage ? "Nessuna pratica in questa colonna (Trascina qui una scheda)" : "Nessuna pratica in questa colonna"}
                                         </div>
                                     ) : (
                                         colReports.map(r => (
                                             <div
                                                 className="kanban-card"
                                                 key={r.id}
-                                                draggable={true}
-                                                onDragStart={() => setDraggedReportId(r.id)}
-                                                onDragEnd={() => setDraggedReportId(null)}
-                                                title="Trascina con il mouse per cambiare colonna (Drag & Drop)"
+                                                draggable={canManage}
+                                                style={!canManage ? { cursor: "default" } : undefined}
+                                                onDragStart={canManage ? (() => setDraggedReportId(r.id)) : undefined}
+                                                onDragEnd={canManage ? (() => setDraggedReportId(null)) : undefined}
+                                                title={canManage ? "Trascina con il mouse per cambiare colonna (Drag & Drop)" : undefined}
                                             >
                                                 <div className="d-flex justify-content-between align-items-center mb-2">
                                                     <span className="badge bg-dark">{r.code}</span>
@@ -318,35 +322,37 @@ function KanbanApp() {
                                                     {r.team_name || "Squadra in assegnazione"}
                                                 </div>
 
-                                                {/* Controlli Reattivi per Spostamento Colonna e Priorità */}
-                                                <div className="row g-1 mt-2 pt-2 border-top">
-                                                    <div className="col-7">
-                                                        <select
-                                                            aria-label="Cambia stato"
-                                                            className="form-select form-select-sm"
-                                                            value={r.status}
-                                                            onChange={e => handleStatusChange(r.id, e.target.value, r.priority)}
-                                                        >
-                                                            <option value="aperta">➡ Aperta</option>
-                                                            <option value="in_lavorazione">➡ In Lavorazione</option>
-                                                            <option value="sospesa_meteo">➡ Sospesa Meteo</option>
-                                                            <option value="risolta">➡ Risolta</option>
-                                                        </select>
+                                                {/* Controlli Reattivi per Spostamento Colonna e Priorità (Solo Operatore/Admin) */}
+                                                {canManage && (
+                                                    <div className="row g-1 mt-2 pt-2 border-top">
+                                                        <div className="col-7">
+                                                            <select
+                                                                aria-label="Cambia stato"
+                                                                className="form-select form-select-sm"
+                                                                value={r.status}
+                                                                onChange={e => handleStatusChange(r.id, e.target.value, r.priority)}
+                                                            >
+                                                                <option value="aperta">➡ Aperta</option>
+                                                                <option value="in_lavorazione">➡ In Lavorazione</option>
+                                                                <option value="sospesa_meteo">➡ Sospesa Meteo</option>
+                                                                <option value="risolta">➡ Risolta</option>
+                                                            </select>
+                                                        </div>
+                                                        <div className="col-5">
+                                                            <select
+                                                                aria-label="Cambia priorità"
+                                                                className="form-select form-select-sm"
+                                                                value={r.priority}
+                                                                onChange={e => handlePriorityChange(r.id, r.status, e.target.value)}
+                                                            >
+                                                                <option value="bassa">Bassa</option>
+                                                                <option value="media">Media</option>
+                                                                <option value="alta">Alta</option>
+                                                                <option value="critica">Critica</option>
+                                                            </select>
+                                                        </div>
                                                     </div>
-                                                    <div className="col-5">
-                                                        <select
-                                                            aria-label="Cambia priorità"
-                                                            className="form-select form-select-sm"
-                                                            value={r.priority}
-                                                            onChange={e => handlePriorityChange(r.id, r.status, e.target.value)}
-                                                        >
-                                                            <option value="bassa">Bassa</option>
-                                                            <option value="media">Media</option>
-                                                            <option value="alta">Alta</option>
-                                                            <option value="critica">Critica</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
+                                                )}
                                             </div>
                                         ))
                                     )}

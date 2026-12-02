@@ -28,9 +28,11 @@
                     <a href="{{ url_for('kanban_react') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-kanban me-2"></i>Apri Live Board React
                     </a>
-                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-graph-up me-2"></i>Control Room &amp; Grafici
-                    </a>
+                    {% if current_user and current_user.role in ('operator', 'admin') %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-graph-up me-2"></i>Control Room &amp; Grafici
+                        </a>
+                    {% endif %}
                 </div>
             </div>
 
