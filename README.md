@@ -192,7 +192,7 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 > **Regole di Sicurezza & Logica Operativa Server-Side**:
 > - **Eliminazione Pratiche Riservata ad Admin**: `POST /report/<id>/delete` e `DELETE /api/reports/<id>` bloccano utenti non loggati (**HTTP `401`**) e utenti cittadini/operatori (**HTTP `403`**). Lato frontend, il pulsante *"Elimina"* compare solo se `current_user.role == 'admin'`.
 > - **Vincolo 1 Solo Incarico Attivo per Squadra (*Single-Active-Job Lock*)**: quando una squadra riceve un incarico (stato `in_lavorazione` o `sospesa_meteo`), risulta **automaticamente `AL MOMENTO INDISPONIBILE`** (riquadro rosso evidente in `/admin/teams`, drop bloccato lato UI e rifiuto **HTTP `400`** lato API su `/api/admin/assign-report` e `/api/reports/<id>/status`). L'operatore non può rimettere la squadra disponibile finché non completa il lavoro (`risolta`/`chiusa`); al completamento, la squadra si sblocca e torna disponibile in automatico con notifica **SSE** verso l'Admin.
-> - **Geofencing Comune di Carpi**: mappa Leaflet (`maxBounds` + `maxBoundsViscosity: 1.0` + `minZoom: 12`) e backend (`validate_report_payload` e `reverse_geocode_modena`) vincolati al perimetro di Carpi (`Lat 44.5850–44.7150`, `Lon 10.8350–11.0150`), con rifiuto **HTTP `400`** fuori comune.
+> - **Geofencing Comune di Carpi**: mappa Leaflet (`maxBounds` + `maxBoundsViscosity: 1.0` + `minZoom: 12`) e backend (`validate_report_payload` e `reverse_geocode_carpi`) vincolati al perimetro di Carpi (`Lat 44.7250–44.8450`, `Lon 10.8150–10.9550`), con rifiuto **HTTP `400`** fuori comune.
 
 ## 6. Documentazione Servizi RESTful API
 
@@ -212,7 +212,7 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 | `POST` | `/api/reports/<id>/comments` | Inserimento nuovo commento o nota tecnica ufficiale | `application/json` (`201 Created`) |
 | `PUT` / `DELETE` | `/api/comments/<id>` | Modifica o cancellazione commento *(Autore o Admin)* | `application/json` |
 | `POST` | `/api/ai/analyze` | **Auto-Triage AI/NLP Rule-Based**: categoria, urgenza 15-98, SLA, squadra e spiegazione | `application/json` |
-| `GET` | `/api/geocode/reverse` | **Reverse Geocoding + Geofencing Modena**: converte `(lat, lon)` nella via e quartiere di Carpi (`400` se fuori comune) | `application/json` |
+| `GET` | `/api/geocode/reverse` | **Reverse Geocoding + Geofencing Carpi**: converte `(lat, lon)` nella via e quartiere di Carpi (`400` se fuori comune) | `application/json` |
 | `GET` | `/api/analytics` | KPI aggregati, statistiche per grafici Chart.js e stato squadre | `application/json` |
 | `GET` | `/api/weather` | Meteo live su Carpi (Open-Meteo API con pre-caricamento all'avvio) e indice operatività cantieri | `application/json` |
 | `GET` | `/api/stream` | Canale unico **Server-Sent Events (SSE)** per notifiche push e sincronizzazione live PC-Mobile | `text/event-stream` |
