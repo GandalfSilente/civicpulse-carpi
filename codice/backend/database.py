@@ -204,9 +204,9 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "code": "CPC-2026-001",
             "title": "Buca profonda e pericolosa su pista ciclabile Viale Peruzzi",
             "description": (
-                "All'altezza dell'attraversamento ciclabile di Via Pietro Vivarelli 10 (ingresso Campus "
-                "Ingegneria Enzo Ferrari UNIMORE) si è aperta una buca profonda circa 12 cm nell'asfalto. "
-                "Rischio elevato di caduta per studenti in bicicletta e monopattino, specialmente nelle ore serali."
+                "All'altezza dell'attraversamento ciclabile di Viale Peruzzi 24 (zona Parco delle Rimembranze) "
+                "si è aperta una buca profonda circa 12 cm nell'asfalto. "
+                "Rischio elevato di caduta per ciclisti e monopattini, specialmente nelle ore serali."
             ),
             "category": "strade_viabilita",
             "priority": "alta",
@@ -226,7 +226,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "code": "CPC-2026-002",
             "title": "Lampioni spenti e cavo scoperto nel vialetto del Parco della Resistenza",
             "description": (
-                "Tre lampioni consecutivi lungo il viale principale del Parco Enzo Ferrari sono completamente "
+                "Tre lampioni consecutivi lungo il viale principale del Parco della Resistenza sono completamente "
                 "spenti da due notti. Alla base del secondo palo lo sportellino del quadro elettrico risulta "
                 "aperto con cavo scoperto vicino al percorso pedonale. Intervento urgente richiesto per sicurezza."
             ),
@@ -248,7 +248,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "code": "CPC-2026-003",
             "title": "Tombini ostruiti e allagamento carreggiata in Viale Biondo (Stazione FS)",
             "description": (
-                "Le caditoie stradali in prossimità di Piazza Dante Alighieri / Stazione Centrale risultano "
+                "Le caditoie stradali in prossimità di Viale Nicolò Biondo / Stazione FS di Carpi risultano "
                 "completamente ostruite da fogliame e detriti. Durante le piogge si verifica un importante "
                 "allagamento della corsia autobus e del passaggio pedonale."
             ),
@@ -270,7 +270,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "code": "CPC-2026-004",
             "title": "Ramo spezzato pericolante sopra le panchine ai Giardini Re Astolfo",
             "description": (
-                "Un grosso ramo di un albero storico all'interno dei Giardini Ducali (lato Corso Canalgrande) "
+                "Un grosso ramo di un albero storico all'interno dei Giardini Pubblici di Piazzale Re Astolfo "
                 "si è parzialmente spezzato a seguito del vento forte e pende sopra l'area panchine vicino "
                 "all'area gioco bambini. Necessaria potatura in quota e transennamento."
             ),
@@ -315,7 +315,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "title": "Ripristino lastricato in porfido e rampa disabili in Piazza dei Martiri",
             "description": (
                 "Alcuni cubetti di porfido lungo la rampa di accesso per persone con disabilità sul lato "
-                "di Piazza Grande / Corso Duomo risultano sollevati, rendendo difficoltoso il transito "
+                "di Piazza dei Martiri / Corso Alberto Pio risultano sollevati, rendendo difficoltoso il transito "
                 "alle carrozzine."
             ),
             "category": "sicurezza_arredo",
@@ -336,8 +336,8 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "code": "CPC-2026-007",
             "title": "Semaforo pedonale a chiamata guasto davanti all'Ospedale Ramazzini",
             "description": (
-                "Il pulsante di prenotazione dell'attraversamento semaforico in Via del Pozzo (ingresso "
-                "principale Policlinico) è bloccato e il segnale acustico per non vedenti non funziona. "
+                "Il pulsante di prenotazione dell'attraversamento semaforico in Via Guido Molinari 2 (ingresso "
+                "principale Ospedale Ramazzini) è bloccato e il segnale acustico per non vedenti non funziona. "
                 "Transito continuo di pazienti, anziani e personale sanitario."
             ),
             "category": "illuminazione_energia",
