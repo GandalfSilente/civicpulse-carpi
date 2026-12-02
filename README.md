@@ -35,49 +35,43 @@ Nella gestione della manutenzione urbana (comuni, campus universitari, reti civi
 L'applicazione adotta un'architettura **Client-Server Multi-Tier ibrida** (Server-Side Rendering con **Jinja2** per le viste documentali/SEO + Single Page Application in **React 19** per l'operatività Kanban ad alta interattività), disaccoppiata tramite un livello di **API RESTful JSON**.
 
 ```mermaid
-flowchart LR
-    subgraph Client["Frontend Browser (codice/frontend/ — HTML5 / CSS3 / JS / React 19 / PWA)"]
-        V1["Vista 1: Home, Filtri & Mappa Leaflet"]
-        V2["Vista 2: Dettaglio, Timeline & Commenti CRUD"]
-        V3["Vista 3: Form Dinamico + Co-Pilota AI Live"]
-        V4["Vista 4: Control Room & Grafici Chart.js"]
-        V5["Vista 5: Kanban Board SPA (React 19 + Drag&Drop)"]
-        V6["Vista 6: Login RBAC & Switch Demo"]
-        V7["Vista 7: Centrale Admin Drag & Drop Squadre"]
-        V8["Vista 8: Console Operatore Disponibilità"]
-        SW["Service Worker PWA (sw.js stale-while-revalidate static)"]
+flowchart TB
+    subgraph Client["Frontend Browser - codice/frontend/"]
+        UI["8 Viste: Home Mappa, Dettaglio, Form AI, Dashboard, Kanban React 19, Login, Admin, Operatore"]
+        SW["Service Worker PWA - sw.js stale-while-revalidate"]
     end
 
-    subgraph Server["Backend Python 3 + Flask 3 (codice/backend/app.py)"]
-        SSR["Controller Jinja2 SSR"]
-        REST["API RESTful JSON (/api/...)"]
-        SSE["Broker Real-Time SSE (/api/stream)"]
-        AI["Motore NLP Rule-Based (codice/backend/ai_engine.py)"]
-        DAL["Data Access Layer (codice/backend/database.py)"]
+    subgraph Server["Backend Flask 3 - codice/backend/"]
+        SSR["Controller Jinja2 SSR - app.py"]
+        REST["API RESTful JSON - /api/..."]
+        SSE["Broker Real-Time SSE - /api/stream"]
+        AI["Motore NLP Rule-Based - ai_engine.py"]
+        DAL["Data Access Layer - database.py"]
     end
 
-    subgraph Storage["Persistenza Relazionale"]
-        DB[("SQLite3 Database\n(codice/database/civicpulse.db)")]
+    subgraph Storage["Persistenza - codice/database/"]
+        DB[("SQLite3 - civicpulse.db")]
     end
 
-    subgraph External["Servizi Esterni, Tunnel & Sensori"]
-        OSM["OpenStreetMap & Nominatim Reverse"]
+    subgraph External["Servizi Esterni e Sensori"]
+        OSM["OpenStreetMap e Nominatim"]
         METEO["Open-Meteo REST API"]
-        GPS["HTML5 Geolocation API"]
-        CF["Cloudflare Quick Tunnel (HTTP/2 HTTPS)"]
+        GPS["HTML5 Geolocation"]
+        CF["Cloudflare Quick Tunnel"]
     end
 
-    Client <-->|"HTTP GET/POST"| SSR
-    Client <-->|"Fetch JSON (GET/POST/PUT/DELETE)"| REST
-    SSE -->|"Push text/event-stream (Canale Unico)"| Client
+    UI -->|HTTP GET/POST| SSR
+    UI -->|Fetch JSON| REST
+    SSE -->|Push SSE| UI
+    UI --- SW
     REST --> AI
     SSR --> DAL
     REST --> DAL
-    DAL <-->|"SQL Parametrizzato (?)"| DB
-    Client <--> OSM
-    Client <--> GPS
-    CF <-->|"Tunnel Sicuro Multi-Dispositivo"| Server
-    Server <-->|"Previsioni Modena + Fallback"| METEO
+    DAL -->|SQL Parametrizzato| DB
+    UI --> OSM
+    UI --> GPS
+    CF --> SSR
+    REST -->|Previsioni Carpi e Fallback| METEO
 ```
 
 ### Stack Tecnologico Adottato

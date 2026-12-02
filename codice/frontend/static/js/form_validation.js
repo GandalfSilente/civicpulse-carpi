@@ -141,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    // 3. Validazione completa sul Submit del Form (Previene invio se non valido o fuori Modena)
+    // 3. Validazione completa sul Submit del Form (Previene invio se non valido o fuori Carpi)
     form.addEventListener("submit", (event) => {
         let valid = true;
 
@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const numLat = Number(lat);
             const numLon = Number(lon);
 
-            // Controllo immediato lato client: se fuori dal perimetro di Modena, riporta il marker all'ultimo punto valido
+            // Controllo immediato lato client: se fuori dal perimetro di Carpi, riporta il marker all'ultimo punto valido
             if (!isInsideCarpiBounds(numLat, numLon)) {
                 marker.setLatLng(lastValidLatLng);
                 map.panTo(lastValidLatLng);
@@ -262,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
             marker.setLatLng([fixedLat, fixedLon]);
             map.panTo([fixedLat, fixedLon]);
 
-            // Se abbiamo già un indirizzo esplicito da un pulsante preset di Modena, lo impostiamo subito
+            // Se abbiamo già un indirizzo esplicito da un pulsante preset di Carpi, lo impostiamo subito
             if (customAddress) {
                 lastValidLatLng = [Number(fixedLat), Number(fixedLon)];
                 addressInput.value = customAddress;
@@ -346,7 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showGeoStatus("📡 Rilevamento della tua posizione attuale (GPS / Rete) nel Comune di Carpi...");
 
             const applyPosition = (lat, lon, label) => {
-                // Verifica se le coordinate rilevate sono dentro il Comune di Carpi, altrimenti usa Piazza dei Martiri Modena
+                // Verifica se le coordinate rilevate sono dentro il Comune di Carpi, altrimenti usa Piazza dei Martiri Carpi
                 const inComuneCarpi = isInsideCarpiBounds(lat, lon);
                 const finalLat = inComuneCarpi ? lat : 44.7833;
                 const finalLon = inComuneCarpi ? lon : 10.8850;

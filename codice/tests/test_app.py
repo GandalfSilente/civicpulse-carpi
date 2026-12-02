@@ -198,8 +198,8 @@ def test_analytics_weather_and_exports(client):
     assert len(geo_data["address"]) >= 5
     assert geo_data["quartiere"] != ""
 
-    # Verifica blocco Geofencing su comuni esterni (es. Modena: Lat 44.6471, Lon 10.9252)
-    geo_outside = client.get("/api/geocode/reverse?lat=44.6471&lon=10.9252")
+    # Verifica blocco Geofencing su comuni esterni (es. Correggio: Lat 44.7714, Lon 10.7805)
+    geo_outside = client.get("/api/geocode/reverse?lat=44.7714&lon=10.7805")
     assert geo_outside.status_code == 400
     assert geo_outside.get_json()["outside_carpi"] is True
 
@@ -207,12 +207,12 @@ def test_analytics_weather_and_exports(client):
         "/api/reports",
         json={
             "title": "Segnalazione fuori dal Comune di Carpi",
-            "description": "Tentativo di invio di una segnalazione nel comune limitrofo di Modena o Soliera.",
+            "description": "Tentativo di invio di una segnalazione nel comune limitrofo di Correggio o Soliera.",
             "category": "strade_viabilita",
-            "address": "Piazza Grande, Modena",
+            "address": "Corso Mazzini, Correggio",
             "quartiere": "Centro Storico",
-            "latitude": 44.6471,
-            "longitude": 10.9252,
+            "latitude": 44.7714,
+            "longitude": 10.7805,
         },
     )
     assert report_outside.status_code == 400

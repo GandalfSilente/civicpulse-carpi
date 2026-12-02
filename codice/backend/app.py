@@ -1487,7 +1487,7 @@ def api_admin_assign_report():
     })
 
 
-# Punti di riferimento geospaziali di Modena per Reverse Geocoding offline/fallback e mappatura quartieri
+# Punti di riferimento geospaziali di Carpi per Reverse Geocoding offline/fallback e mappatura quartieri
 CARPI_LANDMARKS = [
     (44.7833, 10.8850, "Piazza dei Martiri (Centro Storico), Carpi", "Centro Storico"),
     (44.7845, 10.8868, "Piazza Garibaldi / Duomo, Carpi", "Centro Storico"),
@@ -1523,7 +1523,7 @@ def infer_carpi_quartiere(lat: float, lon: float) -> str:
 def reverse_geocode_carpi(lat: float, lon: float) -> Dict[str, Any]:
     """
     Converte una coppia di coordinate GPS (lat, lon) nell'indirizzo stradale più vicino
-    usando l'API OpenStreetMap Nominatim con fallback sul grafo locale di Modena.
+    usando l'API OpenStreetMap Nominatim con fallback sul grafo locale di Carpi.
     Blocca coordinate fuori dal territorio del Comune di Carpi.
     """
     if not is_within_comune_di_carpi(lat, lon):
@@ -1618,7 +1618,7 @@ def reverse_geocode_carpi(lat: float, lon: float) -> Dict[str, Any]:
 def api_reverse_geocode():
     """
     GET /api/geocode/reverse?lat=...&lon=...
-    Restituisce l'indirizzo stradale più vicino e il quartiere di Modena corrispondente
+    Restituisce l'indirizzo stradale più vicino e il quartiere di Carpi corrispondente
     alle coordinate cliccate sulla mappa o rilevate dal GPS.
     Rifiuta con HTTP 400 i punti fuori dal Comune di Carpi.
     """
