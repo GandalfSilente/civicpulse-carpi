@@ -20,3 +20,8 @@ codice/frontend/static/uploads/1794324010_IMG_1163.png
 /LINK_E_QRCODE_DISPOSITIVI.pdf
 /README.pdf
 /guida-orale/
+
+# IDE & local artifacts
+.idea/
+identifier.sqlite
+codice/frontend/static/uploads/*Screenshot*.png

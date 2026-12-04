@@ -727,13 +727,34 @@ def delete_report(report_id: int, db_path: Optional[str] = None) -> bool:
 
 
 def toggle_upvote(report_id: int, user_id: Optional[int] = None, db_path: Optional[str] = None) -> Optional[int]:
-    """Incrementa il contatore di conferme civiche (upvotes) di una segnalazione."""
+    """Attiva o rimuove la conferma civica (upvote) di un utente su una segnalazione."""
     conn = get_db_connection(db_path)
     try:
         row = conn.execute("SELECT upvotes FROM reports WHERE id = ?", (report_id,)).fetchone()
         if not row:
             return None
-        conn.execute("UPDATE reports SET upvotes = upvotes + 1 WHERE id = ?", (report_id,))
+        if user_id is not None:
+            existing = conn.execute(
+                "SELECT 1 FROM report_upvotes WHERE report_id = ? AND user_id = ?",
+                (report_id, user_id),
+            ).fetchone()
+            if existing:
+                conn.execute(
+                    "DELETE FROM report_upvotes WHERE report_id = ? AND user_id = ?",
+                    (report_id, user_id),
+                )
+                conn.execute(
+                    "UPDATE reports SET upvotes = MAX(0, upvotes - 1) WHERE id = ?",
+                    (report_id,),
+                )
+            else:
+                conn.execute(
+                    "INSERT INTO report_upvotes (report_id, user_id) VALUES (?, ?)",
+                    (report_id, user_id),
+                )
+                conn.execute("UPDATE reports SET upvotes = upvotes + 1 WHERE id = ?", (report_id,))
+        else:
+            conn.execute("UPDATE reports SET upvotes = upvotes + 1 WHERE id = ?", (report_id,))
         conn.commit()
         updated = conn.execute("SELECT upvotes FROM reports WHERE id = ?", (report_id,)).fetchone()
         return updated["upvotes"]

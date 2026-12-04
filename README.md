@@ -226,7 +226,7 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 - **`codice/backend/`**: logica di business, API REST, broker SSE, motore NLP e Data Access Layer ([`app.py`](codice/backend/app.py), [`database.py`](codice/backend/database.py), [`ai_engine.py`](codice/backend/ai_engine.py)).
 - **`codice/frontend/`**: viste SSR Jinja2 e SPA React ([`templates/`](codice/frontend/templates/)) e asset statici CSS, JS, PWA e upload ([`static/`](codice/frontend/static/)).
 - **`codice/database/`**: schema relazionale [`schema.sql`](codice/database/schema.sql) e database SQLite generato localmente.
-- **`codice/tests/`**: suite end-to-end [`test_app.py`](codice/tests/test_app.py), affiancata in [`codice/`](codice/) dagli script [`avvia_progetto.sh`](codice/avvia_progetto.sh), [`toggle_server.sh`](codice/toggle_server.sh), [`generate_qr_pdf.py`](codice/generate_qr_pdf.py) e [`requirements.txt`](codice/requirements.txt).
+- **`codice/tests/`**: suite end-to-end [`test_app.py`](codice/tests/test_app.py), affiancata in [`codice/`](codice/) dallo script [`avvia_progetto.sh`](codice/avvia_progetto.sh) e da [`requirements.txt`](codice/requirements.txt).
 - **`presentazione/`**: lucidi PPTX/PDF richiesti per la discussione.
 - La guida orale e gli esempi personali per la demo sono conservati localmente in `guida-orale/` e non vengono pubblicati nel repository.
 
@@ -258,11 +258,6 @@ git clone https://github.com/GandalfSilente/civicpulse-carpi.git
 cd civicpulse-carpi/codice
 ./avvia_progetto.sh
 ```
-
-Il launcher grafico `ON-OFF Server.desktop` è una scorciatoia facoltativa solo per la configurazione locale e non è incluso nel repository. Per una nuova copia o un clone usa le istruzioni da terminale qui sopra.
-
-### Accesso da Altri Dispositivi (Mac, Smartphone, Tablet) & PDF con QR Code
-Per la demo su altri dispositivi, `toggle_server.sh` può avviare un tunnel HTTPS. L'indirizzo e gli eventuali file con i QR Code vengono generati localmente e non sono inclusi nel repository, perché dipendono dalla sessione e dalla rete. Il tunnel è disponibile solo mentre il processo resta attivo. Le segnalazioni inviate da telefono aggiornano la mappa e l'elenco sul PC tramite SSE.
 
 ### Credenziali Demo Preconfigurate (Accessibili anche con 1 clic dalla pagina `/login`)
 | Ruolo | Username | Password | Permessi e Schermate Dedicate |
