@@ -279,8 +279,8 @@ cd codice
 
 Si dichiara che per la realizzazione del presente progetto software ci si è avvalsi dell'ausilio dei seguenti strumenti di Intelligenza Artificiale Generativa:
 - **Google Antigravity**: utilizzato come supporto nella scrittura del codice e della documentazione.
+- **Claude (Codebuff)**: utilizzato come supporto nella scrittura del codice e della documentazione.
 - **Gemini**: utilizzato per chiarire il funzionamento di alcune parti di codice e per la revisione della documentazione.
-- **Claude (Codebuff)**: utilizzato come assistente alla scrittura e alla revisione di parti di codice, del README e della documentazione; il suo impiego è tracciato nei messaggi di commit del repository.
 
 L'idea e la concezione di *CivicPulse Carpi* sono state definite dall'autore, che ha guidato il progetto e ne ha validato le scelte con il supporto degli strumenti sopra elencati. L'architettura del software, il modello RBAC, lo schema del database relazionale e la logica del motore di triage NLP sono stati progettati, discussi e verificati dall'autore.
 Gli strumenti di AI sono stati impiegati come supporto operativo alla scrittura e alla revisione del codice e della documentazione, mentre la comprensione e la verifica del funzionamento del progetto restano dell'autore.
