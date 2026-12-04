@@ -199,6 +199,8 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
     user_map = {r["username"]: r["id"] for r in user_rows}
 
     # 3. Inserimento Segnalazioni Georeferenziate a Carpi (con calcolo reale AI Triage)
+    # "voters" elenca chi ha confermato la segnalazione: reports.upvotes = len(voters),
+    # così il contatore coincide con le righe inserite in report_upvotes.
     seed_reports = [
         {
             "code": "CPC-2026-001",
@@ -216,7 +218,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7885,
             "longitude": 10.8730,
             "image_url": "/static/uploads/demo_buca_peruzzi.jpg",
-            "upvotes": 24,
+            "voters": ["cittadino", "giulia_b", "operatore", "admin"],
             "author_id": user_map["cittadino"],
             "created_at": "2026-11-02 09:15:00",
             "updated_at": "2026-11-05 14:30:00",
@@ -238,7 +240,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7740,
             "longitude": 10.8965,
             "image_url": "/static/uploads/demo_lampione_parco.jpg",
-            "upvotes": 31,
+            "voters": ["cittadino", "giulia_b", "admin"],
             "author_id": user_map["giulia_b"],
             "created_at": "2026-11-06 19:40:00",
             "updated_at": "2026-11-06 19:40:00",
@@ -260,7 +262,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7810,
             "longitude": 10.8895,
             "image_url": "/static/uploads/demo_allagamento_stazione.jpg",
-            "upvotes": 19,
+            "voters": ["cittadino", "operatore"],
             "author_id": user_map["cittadino"],
             "created_at": "2026-11-04 08:20:00",
             "updated_at": "2026-11-06 11:10:00",
@@ -282,7 +284,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7838,
             "longitude": 10.8872,
             "image_url": "/static/uploads/demo_ramo_giardini.jpg",
-            "upvotes": 15,
+            "voters": ["giulia_b", "admin"],
             "author_id": user_map["giulia_b"],
             "created_at": "2026-11-03 16:05:00",
             "updated_at": "2026-11-05 09:00:00",
@@ -304,7 +306,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7760,
             "longitude": 10.8750,
             "image_url": "/static/uploads/demo_rifiuti_remesina.jpg",
-            "upvotes": 11,
+            "voters": ["cittadino"],
             "author_id": user_map["cittadino"],
             "created_at": "2026-10-29 10:30:00",
             "updated_at": "2026-10-31 15:45:00",
@@ -326,7 +328,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7833,
             "longitude": 10.8850,
             "image_url": "/static/uploads/demo_arredo_piazza.jpg",
-            "upvotes": 28,
+            "voters": ["giulia_b", "cittadino", "operatore"],
             "author_id": user_map["giulia_b"],
             "created_at": "2026-10-25 11:00:00",
             "updated_at": "2026-10-27 17:20:00",
@@ -348,7 +350,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "latitude": 44.7775,
             "longitude": 10.8830,
             "image_url": "/static/uploads/demo_semaforo_ramazzini.jpg",
-            "upvotes": 37,
+            "voters": ["cittadino", "giulia_b", "operatore", "admin"],
             "author_id": user_map["cittadino"],
             "created_at": "2026-11-07 08:10:00",
             "updated_at": "2026-11-07 08:10:00",
@@ -359,7 +361,8 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
     for item in seed_reports:
         ai_res = analyze_report_text(item["title"], item["description"], item["category"])
         assigned_team_id = team_map.get(ai_res["recommended_team"])
-        conn.execute(
+        voters = [user_map[u] for u in item["voters"]]
+        cur = conn.execute(
             """
             INSERT INTO reports (
                 code, title, description, category, priority, status,
@@ -381,7 +384,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
                 item["latitude"],
                 item["longitude"],
                 item["image_url"],
-                item["upvotes"],
+                len(voters),
                 ai_res["ai_urgency_score"],
                 ai_res["ai_suggested_category"],
                 ai_res["ai_estimated_sla_hours"],
@@ -393,6 +396,11 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
                 item["updated_at"],
                 item["resolved_at"],
             ),
+        )
+        # Ogni conferma mostrata dal contatore è una riga reale in report_upvotes
+        conn.executemany(
+            "INSERT OR IGNORE INTO report_upvotes (report_id, user_id, created_at) VALUES (?, ?, ?)",
+            [(cur.lastrowid, uid, item["created_at"]) for uid in voters],
         )
 
     # 4. Inserimento Commenti / Note Tecniche Ufficiali
@@ -593,7 +601,7 @@ def create_report(data: Dict[str, Any], db_path: Optional[str] = None) -> Dict[s
                 ai_urgency_score, ai_suggested_category, ai_estimated_sla_hours,
                 ai_reasoning, weather_sensitive, author_id, assigned_team_id,
                 created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, 'aperta', ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, 'aperta', ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 code,

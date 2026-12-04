@@ -132,7 +132,7 @@ Il database `codice/database/civicpulse.db` (definito in [`codice/database/schem
 - **`users`**: Utenti registrati con ruoli RBAC (`citizen`, `operator`, `admin`), associazione a `team_id`, password hashate con `PBKDF2-SHA256` (`werkzeug.security`) e punteggio di reputazione civica.
 - **`reports`** *(Entità CRUD Primaria)*: Segnalazioni urbane georeferenziate con codice univoco (`CPC-2026-XXX`), coordinate GPS, stato, priorità, punteggio urgenza AI, SLA stimato, sensibilità meteo e chiavi esterne verso `users` e `teams`.
 - **`comments`** *(Entità CRUD Secondaria)*: Diario operativo e commenti cittadini collegati in cascata (`ON DELETE CASCADE`) a ciascuna segnalazione.
-- **`report_upvotes`**: Tracciamento delle conferme civiche (*crowdsensing validation*).
+- **`report_upvotes`**: Tracciamento delle conferme civiche (*crowdsensing validation*), una riga per utente; le segnalazioni demo hanno il contatore `upvotes` pari alle righe effettivamente registrate.
 
 ### Diagramma ER
 
@@ -208,7 +208,7 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 | `POST` | `/api/teams` | Registrazione nuova squadra comunale *(Solo Admin)* + notifica SSE | `application/json` (`201 Created`) |
 | `POST` | `/api/teams/<id>/availability` | Imposta disponibilità/indisponibilità della propria squadra con motivazione e fascia oraria *(Solo Operatore associato)* | `application/json` |
 | `POST` | `/api/admin/assign-report` | Assegnazione Drag & Drop di un compito `APERTA` a squadra disponibile con passaggio automatico a `in_lavorazione` *(Solo Admin)* | `application/json` |
-| `POST` | `/api/reports/<id>/upvote` | Incremento contatore conferme civiche (*crowdsensing*) | `application/json` |
+| `POST` | `/api/reports/<id>/upvote` | Aggiunge o rimuove la conferma civica dell'utente (*toggle crowdsensing*: una sola conferma per utente) | `application/json` |
 | `POST` | `/api/reports/<id>/comments` | Inserimento nuovo commento o nota tecnica ufficiale | `application/json` (`201 Created`) |
 | `PUT` / `DELETE` | `/api/comments/<id>` | Modifica o cancellazione commento *(Autore o Admin)* | `application/json` |
 | `POST` | `/api/ai/analyze` | **Auto-Triage AI/NLP Rule-Based**: categoria, urgenza 15-98, SLA, squadra e spiegazione | `application/json` |

@@ -1142,7 +1142,7 @@ def api_delete_report(report_id: int):
 
 @app.route("/api/reports/<int:report_id>/upvote", methods=["POST"])
 def api_upvote_report(report_id: int):
-    """POST /api/reports/<id>/upvote - Incrementa le conferme civiche (crowdsensing validation)."""
+    """POST /api/reports/<id>/upvote - Aggiunge o rimuove la conferma civica dell'utente (toggle crowdsensing)."""
     user = get_current_user()
     new_count = db.toggle_upvote(report_id, user["id"] if user else None, get_db_path())
     if new_count is None:

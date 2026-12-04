@@ -133,7 +133,7 @@ def test_api_reports_crud_lifecycle(client):
     # 4. UPVOTE segnalazione
     res_up = client.post(f"/api/reports/{report_id}/upvote")
     assert res_up.status_code == 200
-    assert res_up.get_json()["upvotes"] == 2
+    assert res_up.get_json()["upvotes"] == 1
 
     # 5. SICUREZZA RBAC SU DELETE:
     # 5a. Tentativo di eliminazione da utente NON autenticato -> Bloccato con 401
