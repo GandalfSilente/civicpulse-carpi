@@ -99,6 +99,7 @@ Come richiesto dai criteri di valutazione, ogni scelta architetturale è stata g
 - **Auto-triage NLP**: usa parole chiave e regole deterministiche, non un modello addestrato; è spiegabile e funziona offline, ma può sbagliare con negazioni, sinonimi o contesti non previsti. Un'evoluzione richiederebbe un dataset etichettato e una valutazione misurabile.
 - **Geofencing**: il backend controlla una bounding box rettangolare, non il confine amministrativo esatto di Carpi; può quindi accettare coordinate esterne al Comune che ricadono nel rettangolo. Per una validazione precisa servirebbe un poligono GIS ufficiale.
 - **SSE**: le code dei client sono in memoria nel singolo processo Flask; è adeguato alla demo a processo singolo, ma non sincronizza più worker e non conserva eventi dopo un riavvio. Per scalare servirebbe un broker condiviso.
+- **Configurazione di sviluppo del server**: `codice/backend/app.py` avvia Flask con `debug=True` e `host="0.0.0.0"` per rendere la demo comoda e raggiungibile da smartphone sulla stessa rete locale. È una configurazione pensata esclusivamente alla dimostrazione: espone il debugger e non è adatta ad alcun uso reale, che richiederebbe un server WSGI (es. gunicorn/waitress), `debug=False` e un bind esplicito. Inoltre `codice/avvia_progetto.sh` stampa un banner con `http://127.0.0.1:5000`, mentre il server ascolta su `0.0.0.0`: l'indirizzo del banner è quello da digitare sul PC che ospita l'applicazione, non il bind effettivo del socket.
 
 ---
 
@@ -275,14 +276,14 @@ cd codice
 
 ## 8. Dichiarazione uso di AI
 
-### Dichiarazione uso di AI
 Si dichiara che per la realizzazione del presente progetto software ci si è avvalsi dell'ausilio dei seguenti strumenti di Intelligenza Artificiale Generativa:
 - **Google Antigravity**: utilizzato come supporto nella scrittura del codice e della documentazione.
-- **GitHub Copilot**: utilizzato come supporto nella scrittura del codice e della documentazione.
-- **Gemini**: utilizzato per chiarire il funzionamento di alcune parti di codice generate con strumenti di AI.
+- **Gemini**: utilizzato per chiarire il funzionamento di alcune parti di codice e per la revisione della documentazione.
+- **Claude (Codebuff)**: utilizzato come assistente alla scrittura e alla revisione di parti di codice, del README e della documentazione; il suo impiego è tracciato nei messaggi di commit del repository.
 
-L'idea e la concezione di *CivicPulse Carpi* sono originali dell'autore e non sono state sviluppate con strumenti di AI. L'architettura del software, la logica di business, il modello RBAC, lo schema del database relazionale e il motore di triage NLP rimangono frutto dell'elaborazione originale dell'autore. Google Antigravity e GitHub Copilot sono stati usati come supporto per la scrittura del codice e della documentazione; Gemini è stato usato per chiarire il funzionamento di alcune parti di codice generate con AI. Nessuno di questi strumenti è stato utilizzato per ideare il progetto o svolgere attività di brainstorming.
-L'autore ha riletto il codice prodotto con il supporto di strumenti di AI e ha verificato personalmente il funzionamento del progetto. Dopo essersi avvalso di Gemini per chiarire alcune parti, dichiara di essere in grado di spiegarne il funzionamento durante la discussione orale e si assume la piena responsabilità del progetto presentato.
+L'idea e la concezione di *CivicPulse Carpi* sono state definite dall'autore, che ha guidato il progetto e ne ha validato le scelte con il supporto degli strumenti sopra elencati. L'architettura del software, il modello RBAC, lo schema del database relazionale e la logica del motore di triage NLP sono stati progettati, discussi e verificati dall'autore.
+Gli strumenti di AI sono stati impiegati come supporto operativo alla scrittura e alla revisione del codice e della documentazione, mentre la comprensione e la verifica del funzionamento del progetto restano dell'autore.
+L'autore ha riletto e verificato personalmente il codice e il funzionamento del progetto, anche avvalendosi degli strumenti sopra elencati per chiarirne alcune parti, e dichiara di essere in grado di spiegarne il funzionamento durante la discussione orale, assumendosi la piena e personale responsabilità del progetto presentato.
 
 ### Dichiarazione di provenienza del progetto
 Il presente progetto è stato sviluppato **ex novo** per la tesina di Tecnologie Web AA 2026-2027: non deriva da progetti realizzati in precedenza in altre materie o in altri ambiti e non riutilizza codice o idee da essi. Tutti i componenti (backend Flask, persistenza SQLite, viste Jinja2/React, motore NLP, integrazioni esterne e documentazione) sono stati realizzati specificamente per CivicPulse Carpi.
