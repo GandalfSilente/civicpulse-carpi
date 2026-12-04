@@ -11,6 +11,7 @@ Thumbs.db
 
 # Dati e strumenti locali
 codice/database/civicpulse.db
+codice/tests/
 codice/cloudflared
 codice/frontend/static/uploads/1794324010_IMG_1163.png
 
