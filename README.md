@@ -57,7 +57,6 @@ flowchart TB
         OSM["OpenStreetMap e Nominatim"]
         METEO["Open-Meteo REST API"]
         GPS["HTML5 Geolocation"]
-        CF["Cloudflare Quick Tunnel"]
     end
 
     UI -->|HTTP GET/POST| SSR
@@ -70,7 +69,6 @@ flowchart TB
     DAL -->|SQL Parametrizzato| DB
     UI --> OSM
     UI --> GPS
-    CF --> SSR
     REST -->|Previsioni Carpi e Fallback| METEO
 ```
 
