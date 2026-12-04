@@ -13,7 +13,7 @@
 4. [Criterio "Sporcarsi le Mani" (Tecnologie Approfondite in Autonomia)](#4-criterio-sporcarsi-le-mani-tecnologie-approfondite-in-autonomia)
 5. [Schema del Database Relazionale (SQLite3) e Funzionalità CRUD](#5-schema-del-database-relazionale-sqlite3-e-funzionalit-crud)
 6. [Documentazione Servizi RESTful API](#6-documentazione-servizi-restful-api)
-7. [Struttura del Repository e Avvio Rapido](#7-struttura-del-repository-e-avvio-rapido)
+7. [Struttura del Repository, Avvio Rapido e Test Automatici](#7-struttura-del-repository-avvio-rapido-e-test-automatici)
 8. [Dichiarazione uso di AI (Template Ufficiale Specifiche AA 2026-27)](#8-dichiarazione-uso-di-ai)
 
 ---
@@ -218,13 +218,13 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 
 ---
 
-## 7. Struttura del Repository e Avvio Rapido
+## 7. Struttura del Repository, Avvio Rapido e Test Automatici
 
 ### Struttura Pulita della Cartella
 - **`codice/backend/`**: logica di business, API REST, broker SSE, motore NLP e Data Access Layer ([`app.py`](codice/backend/app.py), [`database.py`](codice/backend/database.py), [`ai_engine.py`](codice/backend/ai_engine.py)).
 - **`codice/frontend/`**: viste SSR Jinja2 e SPA React ([`templates/`](codice/frontend/templates/)) e asset statici CSS, JS, PWA e upload ([`static/`](codice/frontend/static/)).
 - **`codice/database/`**: schema relazionale [`schema.sql`](codice/database/schema.sql) e database SQLite generato localmente.
-- **`codice/`**: launcher [`avvia_progetto.sh`](codice/avvia_progetto.sh) e dipendenze [`requirements.txt`](codice/requirements.txt).
+- **`codice/tests/`**: suite end-to-end [`test_app.py`](codice/tests/test_app.py), affiancata in [`codice/`](codice/) dallo script [`avvia_progetto.sh`](codice/avvia_progetto.sh) e da [`requirements.txt`](codice/requirements.txt).
 - **`presentazione/`**: lucidi PPTX/PDF richiesti per la discussione.
 - La guida orale e gli esempi personali per la demo sono conservati localmente in `guida-orale/` e non vengono pubblicati nel repository.
 
@@ -263,6 +263,13 @@ cd civicpulse-carpi/codice
 | **Amministratore Centrale** | `admin` | `admin123` | **Smistamento Drag & Drop & Registra Squadre (`/admin/teams`)**, Control Room, Kanban React, Eliminazione Pratiche |
 | **Operatore Tecnico Comunale** | `operatore` | `operatore123` | **Console Disponibilità Propria Squadra (`/operator/availability`)**, **Segna Lavoro Completato**, Note Tecniche Ufficiali, Kanban React |
 | **Cittadino / Studente UNIMORE** | `cittadino` | `cittadino123` | Invio segnalazioni con AI + GPS, Upvote crowdsensing, Commenti, Modifica proprie pratiche |
+
+### Esecuzione della Suite di Test Automatici (`pytest`)
+Per verificare tutte le 8 viste, il ciclo CRUD completo, la sicurezza RBAC (401/403), il Geofencing su Carpi, l'AI/NLP e il flusso smistamento squadre (1 incarico alla volta):
+```bash
+cd codice
+.venv/bin/pytest -v tests/test_app.py
+```
 
 ---
 
