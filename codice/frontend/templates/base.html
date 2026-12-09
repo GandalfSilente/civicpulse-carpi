@@ -3,9 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CivicPulse Carpi - Piattaforma Smart City di Crowdsensing Urbano, Triage AI/NLP e Monitoraggio Interventi in Tempo Reale">
+    <meta name="description" content="{% block meta_description %}CivicPulse Carpi - Piattaforma Smart City di Crowdsensing Urbano, Triage AI/NLP e Monitoraggio Interventi in Tempo Reale per il Comune di Carpi.{% endblock %}">
     <meta name="theme-color" content="#2b5947">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="CivicPulse Carpi - Tesina di Tecnologie Web, UNIMORE">
     <title>{% block title %}CivicPulse Carpi • Smart City &amp; Crowdsensing{% endblock %}</title>
+
+    <!-- SEO tecnica: URL canonico e anteprima social (Open Graph / Twitter Card) -->
+    <link rel="canonical" href="{{ request.base_url }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CivicPulse Carpi">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.meta_description() }}">
+    <meta property="og:url" content="{{ request.base_url }}">
+    <meta property="og:image" content="{{ url_for('static', filename='uploads/demo_buca_peruzzi.jpg', _external=True) }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ self.title() }}">
+    <meta name="twitter:description" content="{{ self.meta_description() }}">
+    <meta name="twitter:image" content="{{ url_for('static', filename='uploads/demo_buca_peruzzi.jpg', _external=True) }}">
+
+    <!-- GEO: dati strutturati schema.org leggibili dai motori generativi (JSON-LD) -->
+    <script type="application/ld+json">
+    {{
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CivicPulse Carpi",
+        "url": request.url_root,
+        "description": "Piattaforma di crowdsensing urbano per il Comune di Carpi: segnalazioni georeferenziate, auto-triage AI/NLP, meteo live e interventi in tempo reale.",
+        "applicationCategory": "GovernmentApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "it-IT",
+        "isAccessibleForFree": true,
+        "areaServed": {"@type": "City", "name": "Carpi"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}
+      } | tojson
+    }}
+    </script>
 
     <!-- Progressive Web App (PWA) Manifest -->
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">

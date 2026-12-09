@@ -238,6 +238,32 @@ def test_analytics_weather_and_exports(client):
     assert "application/json" in json_res.content_type
 
 
+def test_seo_technical_routes_and_headers(client):
+    """Verifica le rotte SEO/GEO (robots.txt, sitemap.xml, llms.txt) e gli header delle viste HTML."""
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert b"Sitemap:" in robots.data
+    assert b"Disallow: /api/" in robots.data
+
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    assert b"<urlset" in sitemap.data
+    assert b"/report/1" in sitemap.data
+
+    llms = client.get("/llms.txt")
+    assert llms.status_code == 200
+    assert b"CivicPulse Carpi" in llms.data
+
+    page = client.get("/")
+    assert page.status_code == 200
+    assert page.headers["X-Content-Type-Options"] == "nosniff"
+    assert page.headers["X-Frame-Options"] == "SAMEORIGIN"
+    assert "no-store" in page.headers["Cache-Control"]
+    assert b'rel="canonical"' in page.data
+    assert b'property="og:title"' in page.data
+    assert b"application/ld+json" in page.data
+
+
 def test_admin_team_dispatch_and_operator_availability(client):
     """Verifica il flusso completo: Registrazione Squadre Admin, Disponibilità Operatore e Smistamento Drag & Drop."""
     # 1. Protezione RBAC su rotte e API (utente anonimo e cittadino bloccati)

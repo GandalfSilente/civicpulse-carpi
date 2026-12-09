@@ -11,7 +11,8 @@ Architettura Ibrida Multi-Livello:
    - Motore AI/NLP di Auto-Triage (/api/ai/analyze) con Explainable AI e calcolo SLA;
    - Notifiche Real-Time push tramite protocollo Server-Sent Events (SSE - /api/stream);
    - Georeferenziazione interattiva OpenStreetMap/Leaflet + Correlazione Meteo (Open-Meteo API);
-   - Progressive Web App (PWA) con Service Worker e caching offline-first.
+   - Progressive Web App (PWA) con Service Worker e caching offline-first;
+   - SEO tecnica e GEO (canonical, Open Graph, JSON-LD, robots.txt, sitemap.xml, llms.txt).
 """
 
 import csv
@@ -1751,6 +1752,90 @@ def api_export_json():
 def service_worker():
     """Espone il Service Worker dalla root dell'applicazione per garantire lo scope PWA globale '/'."""
     return send_from_directory(STATIC_DIR, "sw.js", mimetype="application/javascript")
+
+
+# ============================================================================
+# SEO TECNICA, GEO & INDICIZZAZIONE (robots.txt, sitemap.xml, llms.txt)
+# ============================================================================
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Regole di scansione per i crawler classici, con riferimento alla sitemap."""
+    body = "\n".join([
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /api/",
+        "Disallow: /admin/",
+        "Disallow: /operator/",
+        "",
+        f"Sitemap: {url_for('sitemap_xml', _external=True)}",
+        "",
+    ])
+    return Response(body, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    """Sitemap XML dinamica: pagine pubbliche piu' segnalazioni non ancora chiuse."""
+    base = request.url_root.rstrip("/")
+    entries = [
+        (url_for("index"), "1.0", "daily"),
+        (url_for("report_create"), "0.9", "weekly"),
+        (url_for("kanban_react"), "0.8", "daily"),
+        (url_for("login"), "0.3", "monthly"),
+    ]
+    for report in db.query_reports(sort_by="newest", db_path=get_db_path()):
+        if report.get("status") in ("risolta", "chiusa"):
+            continue
+        entries.append((url_for("report_detail", report_id=report["id"]), "0.6", "weekly"))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc, priority, changefreq in entries:
+        lines.append(
+            f"  <url><loc>{base}{loc}</loc>"
+            f"<changefreq>{changefreq}</changefreq><priority>{priority}</priority></url>"
+        )
+    lines.append("</urlset>")
+    return Response("\n".join(lines), mimetype="application/xml")
+
+
+@app.route("/llms.txt")
+def llms_txt():
+    """Mappa del progetto in testo semplice per i motori generativi (GEO)."""
+    base = request.url_root.rstrip("/")
+    body = "\n".join([
+        "# CivicPulse Carpi",
+        "",
+        "> Piattaforma web di crowdsensing urbano per il Comune di Carpi: segnalazioni georeferenziate,",
+        "> auto-triage AI/NLP, correlazione meteo live e aggiornamenti in tempo reale con Server-Sent Events.",
+        "",
+        "## Pagine principali",
+        f"- [Esplora e mappa]({base}/): catalogo e mappa delle segnalazioni urbane.",
+        f"- [Nuova segnalazione]({base}/report/new): form con auto-triage AI e posizione GPS.",
+        f"- [Live board React]({base}/kanban): Kanban operativa con Drag & Drop.",
+        f"- [Login demo]({base}/login): accesso per cittadino, operatore e amministratore.",
+        "",
+        "## API REST",
+        f"- [Elenco segnalazioni JSON]({base}/api/reports)",
+        f"- [Meteo Carpi]({base}/api/weather)",
+        f"- [Open Data CSV]({base}/api/export/csv)",
+        "",
+    ])
+    return Response(body, mimetype="text/plain")
+
+
+@app.after_request
+def add_security_and_cache_headers(response):
+    """Header di sicurezza comuni e cache disattivata per le viste HTML autenticate."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if response.mimetype == "text/html" and "Cache-Control" not in response.headers:
+        response.headers["Cache-Control"] = "no-store, private"
+    return response
 
 
 # ============================================================================

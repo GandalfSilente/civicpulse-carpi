@@ -36,7 +36,7 @@
                 </div>
 
                 <!-- Box Stato Attuale -->
-                <div id="current-status-box"
+                <div id="current-status-box" aria-live="polite"
                      class="p-3 rounded-3 mb-4 text-center border {% if team.is_available %}bg-success bg-opacity-10 border-success text-success{% else %}bg-danger bg-opacity-10 border-danger text-danger{% endif %}">
                     {% if team.is_available %}
                         <div class="fs-5 fw-bold mb-1">
@@ -79,10 +79,11 @@
                     <label for="unavail-reason" class="form-label small fw-semibold">
                         Motivazione (usata se imposti manualmente come Non Disponibile)
                     </label>
-                    <input type="text" id="unavail-reason" class="form-control form-control-sm mb-2"
+                    <input type="text" id="unavail-reason" class="form-control form-control-sm mb-2" aria-describedby="unavail-reason-help"
                            value="{{ team.unavailability_reason or '' }}"
                            placeholder="es. Mezzo in officina / Fine turno"
                            {% if team.is_busy %}disabled{% endif %}>
+                    <div id="unavail-reason-help" class="form-text mb-1">Scegli un motivo rapido oppure scrivi il tuo.</div>
                     <div class="d-flex flex-wrap gap-1">
                         <button type="button" class="btn btn-xs btn-light border small py-0 px-2 quick-reason" data-reason="Squadra impegnata in emergenza esterna" {% if team.is_busy %}disabled{% endif %}>
                             Emergenza in corso

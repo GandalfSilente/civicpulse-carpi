@@ -80,6 +80,7 @@ flowchart TB
   - **CSS3 Moderno**: Custom Properties (`:root`), Flexbox, CSS Grid, Bootstrap 5.3, Font Awesome 6.5, Google Fonts (`Inter` & `Poppins`).
   - **JavaScript ES6+ Vanilla**: Manipolazione DOM sicura (`createElement` / `textContent` anti-XSS), event listener disaccoppiati (zero handler inline HTML, Principio dei Tre Layer), Fetch API asincrona, EventSource unico con CustomEvent (`civicpulse:sse`) e chiusura su `pagehide`, Service Worker API (`stale-while-revalidate` sugli asset `/static/`), HTML5 Geolocation.
   - **React 19**: Modulo SPA dedicato (`/kanban`) con Hooks `useState`, `useEffect` e Drag & Drop nativo tra colonne operative tramite API REST.
+  - **SEO tecnica & GEO**: `<title>` e meta description per pagina, `rel="canonical"`, Open Graph/Twitter Card, dati strutturati JSON-LD (`schema.org/WebApplication`), `robots.txt`, `sitemap.xml` dinamica, `llms.txt` e header di sicurezza (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store` sulle viste HTML).
 
 ---
 
@@ -94,6 +95,8 @@ Come richiesto dai criteri di valutazione, ogni scelta architetturale è stata g
 | **Server-Sent Events (SSE) su Canale Unico (`civicpulse:sse`)** | Short Polling HTTP *oppure* WebSockets bidirezionali *oppure* SSE multipli per pagina | Per le notifiche dal server ai browser il flusso è **unidirezionale**. Usiamo un **solo `EventSource("/api/stream")` globale per tab** (con chiusura pulita su `pagehide` e propagazione interna tramite `CustomEvent`) per non saturare il limite dei 6 socket HTTP/1.1 del browser e auto-aggiornare PC e smartphone in tempo reale. |
 | **Motore AI/NLP Simbolico Deterministico (`ai_engine.py`)** | Dipendenza esclusiva da API LLM cloud a pagamento (ChatGPT/Gemini) | In un sistema critico cittadino il triage non deve bloccarsi se manca internet o una chiave API. Un **motore NLP Rule-Based con pesatura lessicale (`+3` titolo, `+2` descrizione) e Regex di criticità** calcola urgenza (0-100), SLA e *Explainable AI* con latenza $< 5\text{ ms}$, determinismo e trasparenza al 100%. |
 | **React 19 via CDN + Babel Standalone, senza build step** | Bundler (Vite/webpack) con `npm install` e JSX transpilato in fase di build | React serve solo alla vista `/kanban`, quindi è caricato da CDN (`react@19.0.0` + Babel Standalone) in `kanban_react.html`: il progetto resta **avviabile con il solo Python** tramite `avvia_progetto.sh`, senza Node/npm sulla macchina d'esame e senza artefatti di build da tenere allineati al codice. Il prezzo è che il JSX viene compilato **nel browser** al primo caricamento (qualche decimo di secondo) e che il bundle non è minificato né tree-shaken; per un prodotto reale servirebbe un build step. |
+| **Accesso dati con `sqlite3` nativo + SQL esplicito** | Flask-SQLAlchemy ORM (come nei laboratori), file JSON/CSV | Lo schema è piccolo e stabile (5 tabelle), quindi l'ORM non porta un vantaggio reale: con `sqlite3` nativo le query restano leggibili in sede d'esame (`JOIN`, indici, vincoli), non serve una dipendenza in più e non ci sono migrazioni automatiche da configurare. Il prezzo è che ogni query va scritta a mano, che i modelli non sono tipizzati e che una futura modifica allo schema richiede una migrazione manuale. |
+| **Nessun React Router** | React Router (laboratorio 11–12) con più rotte client-side | La SPA React copre una sola vista operativa (`/kanban`), mentre catalogo, dettaglio, form e console sono pagine SSR con URL propri: il routing resta su Flask, quindi React Router aggiungerebbe una dipendenza e un secondo livello di navigazione senza benefici. Il prezzo è che la Kanban non ha deep link interni né una history client-side propria. |
 
 ### Limiti noti e trade-off
 
@@ -106,7 +109,7 @@ Come richiesto dai criteri di valutazione, ogni scelta architetturale è stata g
 
 ## 4. Criterio "Sporcarsi le Mani" (Tecnologie Approfondite in Autonomia)
 
-Per soddisfare pienamente il secondo criterio di valutazione (**fino a 3 punti su 10 per l'approfondimento autonomo di moduli non spiegati a lezione**), sono stati progettati e integrati **5 moduli avanzati**:
+Per soddisfare pienamente il secondo criterio di valutazione (**fino a 3 punti su 10 per l'approfondimento autonomo di moduli non spiegati a lezione**), sono stati progettati e integrati **6 moduli avanzati**:
 
 1. **Motore AI/NLP Simbolico di Auto-Triage & Explainable AI (`codice/backend/ai_engine.py` + `POST /api/ai/analyze`)**:
    - Mentre l'utente digita titolo e descrizione nel form (`/report/new`), uno script JS con *debounce* (350 ms) interroga `/api/ai/analyze`.
@@ -121,6 +124,9 @@ Per soddisfare pienamente il secondo criterio di valutazione (**fino a 3 punti s
    - Connessione live alle previsioni meteo di Carpi con caching (10 min), pre-riscaldamento asincrono all'avvio e fallback resiliente offline per la valutazione di sicurezza dei cantieri esterni.
 5. **Progressive Web App (PWA `sw.js` `v3.0`) & Data Visualization (`Chart.js`)**:
    - Asset statici serviti con strategia *stale-while-revalidate* dal Service Worker, dashboard direzionale con 3 grafici Chart.js ed esportazione Open Data in **CSV** e **JSON**.
+6. **SEO Tecnica, GEO (Generative Engine Optimization) & Indicizzazione (`base.html`, `robots.txt`, `sitemap.xml`, `llms.txt`)**:
+   - Ogni vista espone URL canonico, Open Graph/Twitter Card e JSON-LD `schema.org/WebApplication`; `robots.txt` e `sitemap.xml` sono generati dal backend (le segnalazioni aperte entrano nella sitemap), `llms.txt` descrive pagine e API ai motori generativi.
+   - Le risposte HTML inviano `Cache-Control: no-store` insieme a `X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`; la cache resta solo nel Service Worker e solo per `/static/`.
 
 ---
 
@@ -218,6 +224,17 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 | `GET` | `/api/stream` | Canale unico **Server-Sent Events (SSE)** per notifiche push e sincronizzazione live PC-Mobile | `text/event-stream` |
 | `GET` | `/api/export/csv` / `json` | Esportazione Open Data in formato CSV compatibile Excel e JSON | `text/csv` / `json` |
 
+### Rotte Tecniche (SEO/GEO, PWA e Diagnostica)
+
+Queste rotte non sono API JSON, ma fanno parte dell'architettura web e sono verificate dalla suite di test.
+
+| Metodo HTTP | Endpoint | Descrizione Funzionale | Formato Risposta |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/robots.txt` | Regole per i crawler, con esclusione di `/api/`, `/admin/` e `/operator/` e riferimento alla sitemap | `text/plain` |
+| `GET` | `/sitemap.xml` | Sitemap dinamica: pagine pubbliche e segnalazioni non ancora chiuse | `application/xml` |
+| `GET` | `/llms.txt` | Mappa del progetto per i motori generativi (GEO) | `text/plain` |
+| `GET` | `/sw.js` | Service Worker PWA servito dalla root per lo scope globale `/` | `application/javascript` |
+
 ---
 
 ## 7. Struttura del Repository, Avvio Rapido e Test Automatici
@@ -267,7 +284,7 @@ cd civicpulse-carpi/codice
 | **Cittadino / Studente UNIMORE** | `cittadino` | `cittadino123` | Invio segnalazioni con AI + GPS, Upvote crowdsensing, Commenti, Modifica proprie pratiche |
 
 ### Esecuzione della Suite di Test Automatici (`pytest`)
-Per verificare tutte le 8 viste, il ciclo CRUD completo, la sicurezza RBAC (401/403), il Geofencing su Carpi, l'AI/NLP e il flusso smistamento squadre (1 incarico alla volta):
+Per verificare tutte le 8 viste, il ciclo CRUD completo, la sicurezza RBAC (401/403), il Geofencing su Carpi, l'AI/NLP, il flusso smistamento squadre (1 incarico alla volta) e le rotte SEO/GEO con i relativi header:
 ```bash
 cd codice
 .venv/bin/pytest -v tests/test_app.py
