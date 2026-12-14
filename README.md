@@ -243,7 +243,7 @@ Queste rotte non sono API JSON, ma fanno parte dell'architettura web e sono veri
 - **`codice/backend/`**: logica di business, API REST, broker SSE, motore NLP e Data Access Layer ([`app.py`](codice/backend/app.py), [`database.py`](codice/backend/database.py), [`ai_engine.py`](codice/backend/ai_engine.py)).
 - **`codice/frontend/`**: viste SSR Jinja2 e SPA React ([`templates/`](codice/frontend/templates/)) e asset statici CSS, JS, PWA e upload ([`static/`](codice/frontend/static/)).
 - **`codice/database/`**: schema relazionale [`schema.sql`](codice/database/schema.sql) e database SQLite generato localmente.
-- **`codice/tests/`**: suite end-to-end [`test_app.py`](codice/tests/test_app.py), affiancata in [`codice/`](codice/) dallo script [`avvia_progetto.sh`](codice/avvia_progetto.sh) e da [`requirements.txt`](codice/requirements.txt).
+- **`codice/tests/`**: suite end-to-end [`test_app.py`](codice/tests/test_app.py), affiancata in [`codice/`](codice/) dagli script [`avvia_progetto.sh`](codice/avvia_progetto.sh) (Linux/macOS), [`avvia_progetto.bat`](codice/avvia_progetto.bat) (Windows 11) e da [`requirements.txt`](codice/requirements.txt).
 - **`presentazione/`**: lucidi PPTX/PDF richiesti per la discussione.
 - La guida orale e gli esempi personali per la demo sono conservati localmente in `guida-orale/` e non vengono pubblicati nel repository.
 
@@ -275,6 +275,19 @@ git clone https://github.com/GandalfSilente/civicpulse-carpi.git
 cd civicpulse-carpi/codice
 ./avvia_progetto.sh
 ```
+
+### Installazione e avvio (Windows 11)
+
+**Requisiti:** Python 3.10+ installato (con l'opzione *"Add python.exe to PATH"* attiva) e connessione Internet al primo avvio.
+
+- **Avvio rapido**: entra nella cartella `codice` e fai doppio clic su **`avvia_progetto.bat`** (crea `.venv`, installa `requirements.txt` al primo avvio e avvia il server su <http://127.0.0.1:5000>).
+- **Da PowerShell**:
+```powershell
+git clone https://github.com/GandalfSilente/civicpulse-carpi.git
+cd civicpulse-carpi\codice
+.\avvia_progetto.bat
+```
+*(In alternativa, manualmente: `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1`, `pip install -r requirements.txt`, `python backend\app.py`.)*
 
 ### Credenziali Demo Preconfigurate (Accessibili anche con 1 clic dalla pagina `/login`)
 | Ruolo | Username | Password | Permessi e Schermate Dedicate |
