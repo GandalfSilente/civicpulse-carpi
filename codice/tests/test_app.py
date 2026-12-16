@@ -9,14 +9,16 @@ Verifica il funzionamento end-to-end di:
 5. Servizi RESTful API (/api/reports, /api/analytics, /api/weather, /api/export/csv).
 """
 
+import io
 import os
 import sys
 import tempfile
 import pytest
+from werkzeug.datastructures import FileStorage
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend")))
 
-from app import app
+from app import app, allowed_file, is_valid_uploaded_image
 import database as db
 
 
@@ -359,6 +361,53 @@ def test_admin_team_dispatch_and_operator_availability(client):
     res_second_job = client.post("/api/admin/assign-report", json={"report_id": 7, "team_id": 1})
     assert res_second_job.status_code == 400
     assert res_second_job.get_json()["status"] == "team_unavailable"
+
+
+def test_upload_validation_and_magic_bytes(client):
+    """Verifica blocco estensioni SVG/GIF/'.png', verifica magic bytes e rifiuto HTTP 400."""
+    assert allowed_file(".png") is False
+    assert allowed_file("..jpg") is False
+    assert allowed_file("xss.svg") is False
+    assert allowed_file("anim.gif") is False
+    assert allowed_file("foto.jpg") is True
+
+    fake_jpg = FileStorage(stream=io.BytesIO(b"not an image script"), filename="fake.jpg")
+    assert is_valid_uploaded_image(fake_jpg) is False
+
+    valid_png = FileStorage(stream=io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"\x00" * 16), filename="ok.png")
+    assert is_valid_uploaded_image(valid_png) is True
+
+    valid_jpg = FileStorage(stream=io.BytesIO(b"\xff\xd8\xff\xe0" + b"\x00" * 16), filename="ok.jpeg")
+    assert is_valid_uploaded_image(valid_jpg) is True
+
+    valid_webp = FileStorage(stream=io.BytesIO(b"RIFF\x00\x00\x00\x00WEBP"), filename="ok.webp")
+    assert is_valid_uploaded_image(valid_webp) is True
+
+    client.post("/login", data={"username": "cittadino", "password": "cittadino123"})
+    base_form = {
+        "title": "Test upload non valido in Via Peruzzi",
+        "description": "Descrizione di test con lunghezza sufficiente per superare la validazione base.",
+        "category": "strade_viabilita",
+        "address": "Via Peruzzi 12",
+        "quartiere": "Centro Storico",
+        "latitude": "44.7830",
+        "longitude": "10.8850",
+    }
+
+    res_fake = client.post(
+        "/report/new",
+        data={**base_form, "image_file": (io.BytesIO(b"#!/bin/sh\necho pwned"), "fake.jpg")},
+        content_type="multipart/form-data",
+    )
+    assert res_fake.status_code == 400
+
+    res_svg = client.post(
+        "/report/new",
+        data={**base_form, "image_file": (io.BytesIO(b"<svg><script>alert(1)</script></svg>"), "xss.svg")},
+        content_type="multipart/form-data",
+    )
+    assert res_svg.status_code == 400
+
 
 
 

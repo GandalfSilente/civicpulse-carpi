@@ -20,6 +20,7 @@ import io
 import json
 import os
 import queue
+import secrets
 import time
 import urllib.request
 from datetime import datetime
@@ -58,10 +59,12 @@ FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend"))
 STATIC_DIR = os.path.join(FRONTEND_DIR, "static")
 TEMPLATES_DIR = os.path.join(FRONTEND_DIR, "templates")
 UPLOAD_FOLDER = os.path.join(STATIC_DIR, "uploads")
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "svg", "gif"}
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR, static_folder=STATIC_DIR, static_url_path="/static")
 app.config["SECRET_KEY"] = os.environ.get("CIVICPULSE_SECRET") or os.urandom(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # Max 8 MB per foto allegata
 app.config["DATABASE_PATH"] = db.DB_PATH
@@ -177,7 +180,29 @@ def get_db_path() -> str:
 
 
 def allowed_file(filename: str) -> bool:
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    clean = secure_filename(filename or "")
+    if "." not in clean:
+        return False
+    stem, ext = clean.rsplit(".", 1)
+    return bool(stem) and ext.lower() in ALLOWED_EXTENSIONS
+
+
+def is_valid_uploaded_image(file_storage) -> bool:
+    """Verifica estensione consentita e magic bytes reali del file caricato."""
+    if not file_storage or not allowed_file(file_storage.filename):
+        return False
+    ext = secure_filename(file_storage.filename).rsplit(".", 1)[1].lower()
+    stream = file_storage.stream
+    pos = stream.tell()
+    header = stream.read(12)
+    stream.seek(pos)
+    if ext == "png":
+        return header.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext in ("jpg", "jpeg"):
+        return header.startswith(b"\xff\xd8\xff")
+    if ext == "webp":
+        return len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+    return False
 
 
 def get_current_user() -> Optional[Dict[str, Any]]:
@@ -461,18 +486,18 @@ def report_create():
     image_url = ""
     file = request.files.get("image_file")
     if file and file.filename:
-        if not allowed_file(file.filename):
+        if not is_valid_uploaded_image(file):
             return (
                 render_template(
                     "report_form.html",
                     is_edit=False,
                     form_data=form_data,
-                    errors=["Formato immagine non supportato. Usa PNG, JPG, WEBP o SVG."],
+                    errors=["Formato immagine non valido. Usa PNG, JPG o WEBP autentici."],
                     teams=teams,
                 ),
                 400,
             )
-        safe_name = f"{int(time.time())}_{secure_filename(file.filename)}"
+        safe_name = f"{int(time.time())}_{secrets.token_hex(4)}_{secure_filename(file.filename)}"
         file.save(os.path.join(app.config["UPLOAD_FOLDER"], safe_name))
         image_url = f"/static/uploads/{safe_name}"
     else:
@@ -598,19 +623,19 @@ def report_edit(report_id: int):
 
     file = request.files.get("image_file")
     if file and file.filename:
-        if not allowed_file(file.filename):
+        if not is_valid_uploaded_image(file):
             return (
                 render_template(
                     "report_form.html",
                     is_edit=True,
                     report=existing,
                     form_data=form_data,
-                    errors=["Formato immagine non valido. Usa PNG, JPG, WEBP o SVG."],
+                    errors=["Formato immagine non valido. Usa PNG, JPG o WEBP autentici."],
                     teams=teams,
                 ),
                 400,
             )
-        safe_name = f"{int(time.time())}_{secure_filename(file.filename)}"
+        safe_name = f"{int(time.time())}_{secrets.token_hex(4)}_{secure_filename(file.filename)}"
         file.save(os.path.join(app.config["UPLOAD_FOLDER"], safe_name))
         form_data["image_url"] = f"/static/uploads/{safe_name}"
 
@@ -1849,6 +1874,13 @@ def page_not_found(e):
     return render_template("base.html", error_404=True), 404
 
 
+@app.errorhandler(413)
+def payload_too_large(e):
+    if request.path.startswith("/api/"):
+        return jsonify({"status": "error", "message": "File troppo grande (max 8 MB)."}), 413
+    return "File troppo grande (max 8 MB).", 413
+
+
 # Inizializza automaticamente il database all'avvio del modulo
 db.init_db()
 
@@ -1856,6 +1888,7 @@ if __name__ == "__main__":
     import threading
     threading.Thread(target=fetch_carpi_weather, daemon=True).start()
     # host="0.0.0.0" rende il server accessibile sia in locale (127.0.0.1:5000)
-    # sia da altri dispositivi (smartphone/tablet/PC); use_reloader=False evita doppio processo e latenza file watching
-    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False, threaded=True)
+    # sia da altri dispositivi; debug disattivato di default (attivabile con FLASK_DEBUG=1)
+    debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=5000, debug=debug_mode, use_reloader=False, threaded=True)
 
