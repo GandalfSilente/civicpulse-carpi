@@ -271,6 +271,72 @@ def validate_report_payload(data: Dict[str, Any], is_update: bool = False) -> Li
 _weather_cache: Dict[str, Any] = {"timestamp": 0, "data": None}
 
 
+def classify_weather_conditions(w_code: int, precip: float, wind: float) -> Dict[str, Any]:
+    """Classifica i codici WMO completi e combina eventuali allerte meteo e vento forte."""
+    is_storm = w_code in (95, 96, 99)
+    is_freezing_rain = w_code in (56, 57, 66, 67)
+    is_snow = w_code in (71, 73, 75, 77, 85, 86)
+    is_rain = precip > 0.5 or w_code in (51, 53, 55, 61, 63, 65, 80, 81, 82)
+    is_fog = w_code in (45, 48)
+    high_wind = wind > 35.0
+    outdoor_work_safe = not (is_storm or is_freezing_rain or is_snow or is_rain or is_fog or high_wind)
+
+    advisories = []
+    if is_storm:
+        condition_label = "Temporale in corso"
+        icon = "fa-cloud-bolt"
+        advisories.append("Allerta temporale: sospendere lavori elettrici/in quota; priorità a caditoie e rischio idrico.")
+    elif is_freezing_rain:
+        condition_label = "Pioggia gelata / Gelicidio"
+        icon = "fa-icicles"
+        advisories.append("Allerta gelicidio: rischio ghiaccio su manto stradale; attivare spargisale e sospendere posa asfalto.")
+    elif is_snow:
+        condition_label = "Neve in corso"
+        icon = "fa-snowflake"
+        advisories.append("Allerta neve: priorità a sgombero neve e spargisale; sospendere scavi e cantieri stradali ordinari.")
+    elif is_rain:
+        condition_label = "Pioggia in corso"
+        icon = "fa-cloud-showers-heavy"
+        advisories.append("Attenzione: Posa asfalto a caldo e verniciatura segnaletica sconsigliate; priorità a caditoie e rischio idrico.")
+    elif is_fog:
+        condition_label = "Nebbia fitta"
+        icon = "fa-smog"
+        advisories.append("Visibilità ridotta: limitare cantieri su carreggiata aperta e usare segnaletica ad alta visibilità.")
+    elif high_wind:
+        condition_label = "Vento forte"
+        icon = "fa-wind"
+    elif w_code in (0, 1):
+        condition_label = "Sereno o poco nuvoloso"
+        icon = "fa-sun"
+    elif w_code == 2:
+        condition_label = "Parzialmente nuvoloso"
+        icon = "fa-cloud-sun"
+    elif w_code == 3:
+        condition_label = "Cielo coperto"
+        icon = "fa-cloud"
+    else:
+        condition_label = "Variabile"
+        icon = "fa-cloud-sun"
+
+    if high_wind:
+        if advisories:
+            condition_label = f"{condition_label} e vento forte"
+        advisories.append("Allerta vento: sospendere gli interventi in quota con cestello aereo (potature e pali luce).")
+
+    if not advisories:
+        if w_code in (0, 1):
+            advisories.append("Condizioni meteo ottimali per tutti i cantieri stradali, elettrici e di manutenzione del verde.")
+        else:
+            advisories.append("Condizioni regolari: operatività squadre esterne garantita al 100%.")
+
+    return {
+        "condition_label": condition_label,
+        "icon": icon,
+        "outdoor_work_safe": outdoor_work_safe,
+        "advisory": " ".join(advisories),
+    }
+
+
 def fetch_carpi_weather() -> Dict[str, Any]:
     """
     Interroga l'API esterna pubblica Open-Meteo per le coordinate di Carpi (44.7833, 10.8850)
@@ -307,26 +373,7 @@ def fetch_carpi_weather() -> Dict[str, Any]:
         w_code = 1
         source = "Sensore Locale Comune di Carpi (Offline Fallback)"
 
-    is_raining = precip > 0.5 or w_code in (51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99)
-    high_wind = wind > 35.0
-    outdoor_work_safe = not (is_raining or high_wind)
-
-    if is_raining:
-        condition_label = "Pioggia in corso"
-        icon = "fa-cloud-showers-heavy"
-        advisory = "Attenzione: Posa asfalto a caldo e verniciatura segnaletica sconsigliate; priorità a caditoie e rischio idrico."
-    elif high_wind:
-        condition_label = "Vento forte"
-        icon = "fa-wind"
-        advisory = "Allerta vento: Sospendere gli interventi in quota con cestello aereo (potature e pali luce)."
-    elif w_code in (0, 1):
-        condition_label = "Sereno o poco nuvoloso"
-        icon = "fa-sun"
-        advisory = "Condizioni meteo ottimali per tutti i cantieri stradali, elettrici e di manutenzione del verde."
-    else:
-        condition_label = "Parzialmente nuvoloso"
-        icon = "fa-cloud-sun"
-        advisory = "Condizioni regolari: operatività squadre esterne garantita al 100%."
+    classified = classify_weather_conditions(w_code, precip, wind)
 
     weather_info = {
         "city": "Carpi (MO)",
@@ -336,10 +383,10 @@ def fetch_carpi_weather() -> Dict[str, Any]:
         "precipitation_mm": round(precip, 1),
         "wind_kmh": round(wind, 1),
         "humidity_pct": humidity,
-        "condition_label": condition_label,
-        "icon": icon,
-        "outdoor_work_safe": outdoor_work_safe,
-        "advisory": advisory,
+        "condition_label": classified["condition_label"],
+        "icon": classified["icon"],
+        "outdoor_work_safe": classified["outdoor_work_safe"],
+        "advisory": classified["advisory"],
         "source": source,
         "updated_at": datetime.now().strftime("%H:%M"),
     }

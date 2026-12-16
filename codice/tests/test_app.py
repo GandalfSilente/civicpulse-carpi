@@ -18,7 +18,7 @@ from werkzeug.datastructures import FileStorage
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend")))
 
-from app import app, allowed_file, is_valid_uploaded_image
+from app import app, allowed_file, classify_weather_conditions, is_valid_uploaded_image
 import database as db
 
 
@@ -407,6 +407,31 @@ def test_upload_validation_and_magic_bytes(client):
         content_type="multipart/form-data",
     )
     assert res_svg.status_code == 400
+
+
+def test_weather_wmo_classification_and_combined_alerts():
+    """Verifica codici WMO (neve, gelicidio, nebbia, coperto) e allerta combinata temporale + vento forte."""
+    snow = classify_weather_conditions(75, 0.2, 8.0)
+    assert snow["outdoor_work_safe"] is False
+    assert snow["condition_label"] == "Neve in corso"
+
+    freezing = classify_weather_conditions(66, 0.2, 10.0)
+    assert freezing["outdoor_work_safe"] is False
+    assert "gelicidio" in freezing["condition_label"].lower()
+
+    fog = classify_weather_conditions(45, 0.0, 4.0)
+    assert fog["outdoor_work_safe"] is False
+    assert fog["condition_label"] == "Nebbia fitta"
+
+    overcast = classify_weather_conditions(3, 0.0, 10.0)
+    assert overcast["outdoor_work_safe"] is True
+    assert overcast["condition_label"] == "Cielo coperto"
+
+    storm_wind = classify_weather_conditions(95, 8.0, 60.0)
+    assert storm_wind["outdoor_work_safe"] is False
+    assert "vento forte" in storm_wind["condition_label"].lower()
+    assert "caditoie" in storm_wind["advisory"].lower()
+    assert "cestello aereo" in storm_wind["advisory"].lower()
 
 
 
