@@ -47,7 +47,7 @@ self.addEventListener("fetch", (event) => {
     // Per asset statici (/static/...), rispondi subito dalla cache e aggiorna in background
     if (url.pathname.startsWith("/static/")) {
         event.respondWith(
-            caches.match(req).then((cached) => {
+            caches.match(req, { ignoreSearch: true }).then((cached) => {
                 const fetchPromise = fetch(req)
                     .then((networkRes) => {
                         if (networkRes && networkRes.ok) {
@@ -56,7 +56,7 @@ self.addEventListener("fetch", (event) => {
                         }
                         return networkRes;
                     })
-                    .catch(() => cached);
+                    .catch(() => cached || Response.error());
                 return cached || fetchPromise;
             })
         );

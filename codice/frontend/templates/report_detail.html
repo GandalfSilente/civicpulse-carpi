@@ -168,7 +168,7 @@
                                 <!-- Box Modifica Inline del Commento (UPDATE Comment) -->
                                 <form id="edit-box-{{ c.id }}" method="POST" action="{{ url_for('api_edit_comment', comment_id=c.id) }}" class="d-none mt-2">
                                     <div class="input-group input-group-sm">
-                                        <input type="text" name="content" value="{{ c.content }}" class="form-control" required minlength="3" maxlength="1000">
+                                        <input type="text" name="content" value="{{ c.content }}" aria-label="Modifica commento" class="form-control" required minlength="3" maxlength="1000">
                                         <button type="submit" class="btn btn-primary">Salva</button>
                                     </div>
                                 </form>

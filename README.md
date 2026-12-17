@@ -1,6 +1,7 @@
 # CivicPulse Carpi — Piattaforma Smart City di Crowdsensing Urbano, Auto-Triage AI/NLP e Gestione Interventi Real-Time
 
 > **Progetto Individuale (Tesina) di Tecnologie Web — AA 2026-2027**  
+> **Autore:** Davide Olivieri  
 > **Corso Integrato**: Intelligenza Artificiale e Tecnologie Web (6 CFU) — Docente: **Prof.ssa Laura Po**  
 > **Università degli Studi di Modena e Reggio Emilia (UNIMORE)** — Dipartimento di Ingegneria "Enzo Ferrari" (DIEF)
 
@@ -109,7 +110,7 @@ Come richiesto dai criteri di valutazione, ogni scelta architetturale è stata g
 
 ## 4. Criterio "Sporcarsi le Mani" (Tecnologie Approfondite in Autonomia)
 
-Per soddisfare pienamente il secondo criterio di valutazione (**fino a 3 punti su 10 per l'approfondimento autonomo di moduli non spiegati a lezione**), sono stati progettati e integrati **6 moduli avanzati**:
+Per soddisfare pienamente il secondo criterio di valutazione (**fino a 3 punti su 10 per l'approfondimento autonomo di moduli non spiegati a lezione**), sono stati progettati e integrati moduli avanzati autonomi (distinti dall'applicazione estesa di tecniche introdotte a lezione):
 
 1. **Motore AI/NLP Simbolico di Auto-Triage & Explainable AI (`codice/backend/ai_engine.py` + `POST /api/ai/analyze`)**:
    - Mentre l'utente digita titolo e descrizione nel form (`/report/new`), uno script JS con *debounce* (350 ms) interroga `/api/ai/analyze`.
@@ -121,12 +122,11 @@ Per soddisfare pienamente il secondo criterio di valutazione (**fino a 3 punti s
    - Mappa cittadina bloccata sul **Comune di Carpi** (`maxBounds`, `minZoom: 12`) e controllo server-side su `Lat 44.7250–44.8450, Lon 10.8150–10.9550` per escludere comuni limitrofi.
    - **Reverse Geocoding Automatico (`GET /api/geocode/reverse`) e *"Usa Posizione Attuale"***: cliccando la mappa o premendo il tasto GPS (`navigator.geolocation`) si autocompilano **Indirizzo**, **Quartiere** e coordinate.
 4. **Integrazione API Esterna Meteo (`Open-Meteo API` + `GET /api/weather`)**:
-   - Connessione live alle previsioni meteo di Carpi con caching (10 min), pre-riscaldamento asincrono all'avvio e fallback resiliente offline per la valutazione di sicurezza dei cantieri esterni.
-5. **Progressive Web App (PWA `sw.js` `v3.0`) & Data Visualization (`Chart.js`)**:
-   - Asset statici serviti con strategia *stale-while-revalidate* dal Service Worker, dashboard direzionale con 3 grafici Chart.js ed esportazione Open Data in **CSV** e **JSON**.
-6. **SEO Tecnica, GEO (Generative Engine Optimization) & Indicizzazione (`base.html`, `robots.txt`, `sitemap.xml`, `llms.txt`)**:
-   - Ogni vista espone URL canonico, Open Graph/Twitter Card e JSON-LD `schema.org/WebApplication`; `robots.txt` e `sitemap.xml` sono generati dal backend (le segnalazioni aperte entrano nella sitemap), `llms.txt` descrive pagine e API ai motori generativi.
-   - Le risposte HTML inviano `Cache-Control: no-store` insieme a `X-Content-Type-Options`, `X-Frame-Options` e `Referrer-Policy`; la cache resta solo nel Service Worker e solo per `/static/`.
+   - Connessione live alle previsioni meteo di Carpi con caching (10 min), pre-riscaldamento asincrono all'avvio, classificazione codici WMO, allerte combinate pioggia/vento e fallback resiliente offline per la valutazione di sicurezza dei cantieri esterni.
+5. **Hardening Upload (*Magic Bytes*), Data Visualization (`Chart.js`), Open Data & PWA avanzata (`sw.js` `v3.0`)**:
+   - Verifica dei *magic bytes* reali PNG/JPEG/WEBP lato server con blocco SVG/GIF, dashboard direzionale con 3 grafici `Chart.js`, esportazione Open Data **CSV**/**JSON** e caching *stale-while-revalidate* nel Service Worker su `/static/` con bypass per API/SSE (estendendo `manifest.json` e registrazione SW introdotti a lezione).
+6. **Applicazione estesa SEO Tecnica, GEO & Security Headers *(da Lezione 15)***:
+   - Applicazione sistematica dei principi di Lezione 15: `rel="canonical"`, Open Graph/Twitter Card, JSON-LD `schema.org/WebApplication`, `robots.txt` e `sitemap.xml` dinamica (con segnalazioni aperte), `llms.txt` per i motori generativi e header HTTP di sicurezza (`Cache-Control: no-store` sulle viste HTML, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
 
 ---
 
@@ -216,7 +216,8 @@ L'applicazione implementa un modello rigoroso di **Role-Based Access Control (RB
 | `POST` | `/api/admin/assign-report` | Assegnazione Drag & Drop di un compito `APERTA` a squadra disponibile con passaggio automatico a `in_lavorazione` *(Solo Admin)* | `application/json` |
 | `POST` | `/api/reports/<id>/upvote` | Aggiunge o rimuove la conferma civica dell'utente (*toggle crowdsensing*: una sola conferma per utente) | `application/json` |
 | `POST` | `/api/reports/<id>/comments` | Inserimento nuovo commento o nota tecnica ufficiale | `application/json` (`201 Created`) |
-| `PUT` / `DELETE` | `/api/comments/<id>` | Modifica o cancellazione commento *(Autore o Admin)* | `application/json` |
+| `PUT` / `POST` | `/api/comments/<id>` | Modifica commento *(Autore o Admin)* | `application/json` |
+| `POST` / `DELETE` | `/api/comments/<id>/delete` | Eliminazione commento *(Autore o Admin)* | `application/json` |
 | `POST` | `/api/ai/analyze` | **Auto-Triage AI/NLP Rule-Based**: categoria, urgenza 15-98, SLA, squadra e spiegazione | `application/json` |
 | `GET` | `/api/geocode/reverse` | **Reverse Geocoding + Geofencing Carpi**: converte `(lat, lon)` nella via e quartiere di Carpi (`400` se fuori comune) | `application/json` |
 | `GET` | `/api/analytics` | KPI aggregati, statistiche per grafici Chart.js e stato squadre | `application/json` |

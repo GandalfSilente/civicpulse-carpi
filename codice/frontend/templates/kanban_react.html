@@ -147,6 +147,8 @@ function KanbanApp() {
             if (res.ok && data.status === "ok") {
                 setReports(prev => prev.map(r => r.id === reportId ? { ...r, ...data.report } : r));
                 setFeedback({ type: "info", text: `Priorità della pratica ${data.report.code} impostata a "${newPriority.toUpperCase()}".` });
+            } else {
+                setFeedback({ type: "danger", text: data.message || "Impossibile aggiornare la priorità." });
             }
         } catch (err) {
             setFeedback({ type: "danger", text: "Errore nell'aggiornamento della priorità." });
@@ -156,9 +158,9 @@ function KanbanApp() {
     // Filtraggio reattivo combinato
     const filteredReports = reports.filter(r => {
         const matchText = !searchQuery ||
-            r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            r.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            r.quartiere.toLowerCase().includes(searchQuery.toLowerCase());
+            (r.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (r.code || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (r.quartiere || "").toLowerCase().includes(searchQuery.toLowerCase());
         const matchPrio = !priorityFilter || r.priority === priorityFilter;
         const matchCat = !categoryFilter || r.category === categoryFilter;
         const matchUrgency = (r.ai_urgency_score || 0) >= Number(minUrgency);
@@ -192,7 +194,7 @@ function KanbanApp() {
             {feedback && (
                 <div className={`alert alert-${feedback.type} alert-dismissible fade show py-2 small shadow-sm`} role="alert">
                     <i className="fa-solid fa-bolt me-2"></i>{feedback.text}
-                    <button type="button" className="btn-close" onClick={() => setFeedback(null)}></button>
+                    <button type="button" className="btn-close" aria-label="Chiudi" onClick={() => setFeedback(null)}></button>
                 </div>
             )}
 
@@ -200,8 +202,9 @@ function KanbanApp() {
             <div className="card border-0 shadow-sm rounded-4 p-3 mb-4">
                 <div className="row g-3 align-items-center">
                     <div className="col-md-4">
-                        <label className="form-label small fw-semibold mb-1">Filtra istantaneamente (Titolo, Codice, Quartiere)</label>
+                        <label htmlFor="kanban-filter-search" className="form-label small fw-semibold mb-1">Filtra istantaneamente (Titolo, Codice, Quartiere)</label>
                         <input
+                            id="kanban-filter-search"
                             type="search"
                             className="form-control form-control-sm"
                             placeholder="Digita per filtrare in tempo reale..."
@@ -210,8 +213,8 @@ function KanbanApp() {
                         />
                     </div>
                     <div className="col-sm-4 col-md-2">
-                        <label className="form-label small fw-semibold mb-1">Priorità</label>
-                        <select className="form-select form-select-sm" value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)}>
+                        <label htmlFor="kanban-filter-priority" className="form-label small fw-semibold mb-1">Priorità</label>
+                        <select id="kanban-filter-priority" className="form-select form-select-sm" value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)}>
                             <option value="">Tutte</option>
                             <option value="critica">Critica</option>
                             <option value="alta">Alta</option>
@@ -220,8 +223,8 @@ function KanbanApp() {
                         </select>
                     </div>
                     <div className="col-sm-4 col-md-3">
-                        <label className="form-label small fw-semibold mb-1">Categoria</label>
-                        <select className="form-select form-select-sm" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+                        <label htmlFor="kanban-filter-category" className="form-label small fw-semibold mb-1">Categoria</label>
+                        <select id="kanban-filter-category" className="form-select form-select-sm" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
                             <option value="">Tutte le categorie</option>
                             <option value="strade_viabilita">Strade e Viabilità</option>
                             <option value="illuminazione_energia">Illuminazione ed Energia</option>
@@ -232,10 +235,11 @@ function KanbanApp() {
                         </select>
                     </div>
                     <div className="col-sm-4 col-md-3">
-                        <label className="form-label small fw-semibold mb-1">
+                        <label htmlFor="kanban-filter-urgency" className="form-label small fw-semibold mb-1">
                             Urgenza AI Minima: <strong className="text-primary">{minUrgency}/100</strong>
                         </label>
                         <input
+                            id="kanban-filter-urgency"
                             type="range"
                             className="form-range"
                             min="0"
@@ -336,6 +340,7 @@ function KanbanApp() {
                                                                 <option value="in_lavorazione">➡ In Lavorazione</option>
                                                                 <option value="sospesa_meteo">➡ Sospesa Meteo</option>
                                                                 <option value="risolta">➡ Risolta</option>
+                                                                <option value="chiusa">➡ Chiusa</option>
                                                             </select>
                                                         </div>
                                                         <div className="col-5">
